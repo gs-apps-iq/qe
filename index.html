@@ -224,7 +224,7 @@ a.lnk:hover{text-decoration:underline}
    <button class="gbtn" id="gBtn" onclick="googleLogin()"><svg width="28" height="28" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>المتابعة باستخدام Google</button>
    <div class="lg-err" id="lgErr"></div>
    <div class="lg-note">🔐 كلمة المرور محمية لدى Google ولا نطّلع عليها. بياناتك تُحفظ في جهازك وفي حسابك، وتظهر على كل أجهزتك.</div>
-   <div class="lg-foot"><a class="lnk" style="font-size:13px" onclick="openLegal('p')">سياسة الخصوصية</a> · <a class="lnk" style="font-size:13px" onclick="openLegal('t')">شروط الاستخدام</a><br>برمجة وتصميم: عبّود</div>
+   <div class="lg-foot"><a class="lnk" style="font-size:13px" onclick="openLegal('p')">سياسة الخصوصية</a> · <a class="lnk" style="font-size:13px" onclick="openLegal('t')">شروط الاستخدام</a></div>
   </div>
  </div>
 </div>
@@ -258,7 +258,6 @@ a.lnk:hover{text-decoration:underline}
  <div class="sidefoot">
   <div id="sideAcc" hidden style="margin-bottom:8px;line-height:1.5"></div>
   <button id="lockBtn" class="b sm" onclick="lockNow()" hidden>🔒 قفل البرنامج</button>
-  <div>برمجة وتصميم: عبّود</div>
  </div>
 </aside>
 
@@ -462,6 +461,7 @@ VIEWS.home=function(){
   <button class="b green" onclick="go('inst','unpaid')">💵 تسديد قسط</button>
   <button class="b" onclick="custForm()">👤 زبون جديد</button>
   <button class="b red" onclick="debtForm()">💰 دين جديد</button>
+  <button class="b red" onclick="quickDebtModal()">➕ سند دفع</button>
   <button class="b wa" onclick="remindAll()">📨 تذكير المتأخرين</button>
   <button class="b orange" onclick="exportBackup()">💾 نسخة احتياطية</button>
  </div></div>
@@ -711,7 +711,7 @@ function invoiceHtml(s){const c=custById(s.customerId);const i=saleInfo(s);const
  <table class="it"><thead><tr><th>#</th><th>المادة</th><th>العدد</th><th>السعر</th><th>المجموع</th></tr></thead><tbody>${s.items.map((x,k)=>`<tr><td>${k+1}</td><td>${esc(x.name)}${x.serial?`<br><small dir="ltr">${esc(x.serial)}</small>`:''}</td><td>${x.qty}</td><td>${fm(x.price)}</td><td>${fm(x.qty*x.price)}</td></tr>`).join('')}</tbody></table>
  <div class="invsum">${s.disc>0?`<div><span>المجموع</span><span>${money(s.sub)}</span></div><div><span>الخصم</span><span>${money(s.disc)}</span></div>`:''}
  <div class="tt"><span>الإجمالي</span><span>${money(s.total)}</span></div>${s.type!=='cash'?`<div><span>المقدمة</span><span>${money(s.down)}</span></div>`:''}
- <div><span>الواصل الكلي</span><b>${money(i.paid)}</b></div><div class="tt"><span>الباقي</span><span>${money(i.remain)}</span></div></div>
+ <div><span>الواصل الكلي</span><b>${money(i.paid)}</b></div><div class="tt"><span>الباقي</span><span>${money(i.remain)}</span></div>${invPrevHtml(s)}</div>
  ${s.type==='inst'&&sc.length?`<h4 style="margin:12px 0 4px">جدول الأقساط — ${FREQ[s.freq]} — ${sc.length} قسط × ${money(sc[0].amount)}</h4><table class="it"><thead><tr><th>القسط</th><th>تاريخ الاستحقاق</th><th>اليوم</th><th>المبلغ</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th></tr></thead><tbody>${sc.map(x=>`<tr><td>${x.n}</td><td>${x.due}</td><td>${dayName(x.due)}</td><td>${fm(x.amount)}</td><td>${fm(x.paid)}</td><td>${fm(x.rem)}</td><td>${badge(x)}</td></tr>`).join('')}</tbody></table>`:''}
  ${s.type==='defer'&&sc.length?`<div style="margin-top:8px">موعد السداد (آجل): <b>${sc[0].due} (${dayName(sc[0].due)})</b></div>`:''}
  ${s.deliveryDate?`<div style="margin-top:6px">موعد التسليم: <b>${s.deliveryDate}</b> ${s.delivered?'(تم التسليم'+(s.deliveredAt?' '+fmtDT(s.deliveredAt):'')+')':'(لم يُسلَّم بعد)'}</div>`:''}
@@ -720,7 +720,7 @@ function invoiceHtml(s){const c=custById(s.customerId);const i=saleInfo(s);const
 function invoiceText(s){const c=custById(s.customerId)||{};const i=saleInfo(s);const sc=s.schedule||[];
  let t=`🧾 فاتورة مبيعات رقم ${s.no}\n${SET.shop}${SET.phone?' - '+SET.phone:''}\nالتاريخ: ${fmtDTfull(s.date)}\nالزبون: ${c.name||'زبون نقدي'}\nنوع البيع: ${TYPE[s.type]}\n\nالمواد:\n`+
  s.items.map(x=>`• ${x.name}${x.serial?' ('+x.serial+')':''} × ${x.qty} = ${money(x.qty*x.price)}`).join('\n')+(s.disc>0?`\nالخصم: ${money(s.disc)}`:'')+
- `\n\nالإجمالي: ${money(s.total)}\nالواصل: ${money(i.paid)}\nالباقي: ${money(i.remain)}`;
+ `\n\nالإجمالي: ${money(s.total)}\nالواصل: ${money(i.paid)}\nالباقي: ${money(i.remain)}`+invPrevText(s);
  if(s.type==='inst'&&sc.length)t+=`\n\nنظام الأقساط: ${FREQ[s.freq]} — ${sc.length} قسط\nقيمة القسط: ${money(sc[0].amount)}\nأول قسط: ${sc[0].due}\nآخر قسط: ${sc[sc.length-1].due}`;
  if(s.type==='defer'&&sc.length)t+=`\n\nموعد السداد: ${sc[0].due}`;
  if(s.deliveryDate)t+=`\nموعد التسليم: ${s.deliveryDate}${s.delivered?' (تم التسليم)':''}`;
@@ -809,7 +809,8 @@ VIEWS.cust=function(id){const c=custById(id);if(!c)return '<div class="empty">ا
  ${c.idNo?`<div class="muted">🪪 رقم المستمسك: ${esc(c.idNo)}</div>`:''}
  <div class="muted small">أُضيف: ${fmtDT(c.createdAt)}${c.lastReminder?' — آخر تذكير واتساب: '+fmtDT(c.lastReminder):''}</div></div></div>
  <div class="row"><button class="b wa" onclick="waChat('${id}')">💬 واتساب</button><button class="b" onclick="callC('${id}')">📞 اتصال</button>${ci.remain>0?`<button class="b orange" onclick="remindCust('${id}')">⏰ رسالة تذكير جاهزة</button>`:''}
- <button class="b wa" onclick="sendStatement('${id}')">📄 كشف حساب واتساب</button><button class="b" onclick="printStatement('${id}')">🖨️ طباعة كشف</button>
+ ${ci.remain>0?`<button class="b green" onclick="custPayModal('${id}')">💵 تسديد موحد</button>`:''}<button class="b red" onclick="quickDebtModal('${id}')">➕ سند دفع</button>
+ <button class="b wa" onclick="sendStatement('${id}')">📄 كشف حساب واتساب</button><button class="b" onclick="printStatement('${id}')">🖨️ طباعة كشف</button><button class="b blue" onclick="ledgerModal('${id}')">📒 كشف بالتسلسل</button>
  <button class="b blue" onclick="go('new','${id}')">🧾 فاتورة جديدة</button><button class="b" onclick="custForm('${id}')">✏️ تعديل</button><button class="b red" onclick="delCust('${id}')">🗑️</button></div></div></div>
  <div class="cards">${card('c-blue','حجم الدين الكلي',money(ci.total),ci.sales.length+' فاتورة')}${card('c-green','الواصل (السداد)',money(ci.paid))}${card('c-red','الباقي',money(ci.remain))}${card('c-orange','المتأخر',money(ci.lateAmt),ci.oldest?'منذ '+ci.oldest.lateDays+' يوم':'')}</div>
  ${c.gName||c.gPhone||c.gAddress||c.notes?`<div class="panel">${(c.gName||c.gPhone||c.gAddress)?`<h3>🤝 الكفيل</h3><div class="infobox">الاسم: <b>${esc(c.gName||'—')}</b> — الهاتف: <b dir="ltr">${esc(c.gPhone||'')}</b>${c.gPhone?` <button class="b wa sm" onclick="openWA(custById('${id}').gPhone,'')">💬</button>`:''}${c.gAddress?'<br>العنوان: '+esc(c.gAddress):''}</div>`:''}${c.notes?`<div class="infobox">📝 ${esc(c.notes)}</div>`:''}</div>`:''}
@@ -1002,7 +1003,7 @@ VIEWS.set=function(){SETSNAP=Object.assign({},SET);const f=(k,l,t,x)=>`<label>${
  <p class="muted small" style="margin:0">عند فتح البرنامج تظهر نافذة بأسماء من وقت دفعهم اليوم أو متأخرين. وإذا بقي البرنامج مفتوحاً، يظهر إشعار في وقت التنبيه اليومي.</p></div>
  <div class="panel"><h3>🔒 الرمز السري</h3><p class="muted small">إذا وضعت رمزاً سيُطلب عند فتح البرنامج. اتركه فارغاً لإلغاء القفل.</p><div class="grid g3">${f('pin','الرمز السري','password','inputmode="numeric" autocomplete="new-password"')}</div></div>
  <button class="b green big" onclick="saveSettings()">💾 حفظ الإعدادات</button>
- <div class="panel muted" style="margin-top:16px;text-align:center">قسطي برو — الإصدار 1.2<br>برمجة وتصميم: عبّود</div>`};
+ <div class="panel muted" style="margin-top:16px;text-align:center">قسطي برو — الإصدار 1.2</div>`};
 let SETSNAP=null;
 async function saveSettings(){Object.keys(DEF_SET).forEach(k=>{const el=$('#st_'+k);if(!el)return;const v=el.type==='checkbox'?el.checked:el.value;if(!SETSNAP||(el.type==='checkbox'?v!==!!SETSNAP[k]:v!==String(SETSNAP[k]??'')))SET[k]=v});
  SET.round=+SET.round||1;SET.backupDays=+SET.backupDays||3;SET.shop=String(SET.shop).trim()||'اسم المحل';await saveSet();applyShop();toast('تم حفظ الإعدادات ✅');render()}
@@ -1215,6 +1216,110 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&AB.state==
 let BUSY=false;
 const guard=fn=>async function(){if(BUSY)return;BUSY=true;try{return await fn.apply(this,arguments)}finally{BUSY=false}};
 nsSave=guard(nsSave);debtSave=guard(debtSave);debtPaySave=guard(debtPaySave);lbPrint=guard(lbPrint);paySave=guard(paySave);cfSave=guard(cfSave);prodSave=guard(prodSave);expAdd=guard(expAdd);reschedSave=guard(reschedSave);exportBackup=guard(exportBackup);addCustPhoto=guard(addCustPhoto);
+/* الفاتورة: الدين السابق والباقي الكلي (يطلع فقط إذا على الزبون دين من فواتير قبل هاي الفاتورة) */
+function invPrev(s){if(!s||!s.customerId||!custById(s.customerId))return null;const d=String(s.date||'');const prev=round2(S.sales.filter(x=>x.customerId===s.customerId&&x.id!==s.id&&(String(x.date||'')<d||(String(x.date||'')===d&&x.no<s.no))).reduce((t,x)=>t+saleInfo(x).remain,0));return prev>0?{prev,all:round2(prev+saleInfo(s).remain)}:null}
+function invPrevHtml(s){const x=invPrev(s);return x?`<div><span>الدين السابق</span><span>${money(x.prev)}</span></div><div class="tt"><span>الباقي الكلي</span><b>${money(x.all)}</b></div>`:''}
+function invPrevText(s){const x=invPrev(s);return x?`\nالدين السابق: ${money(x.prev)}\nالباقي الكلي: ${money(x.all)}`:''}
+/* ================== كشف الحساب بالتسلسل (دفتر حسابات) ==================
+   كل حركة بسطر حسب التاريخ: الفواتير وسندات الدفع (عليه) والتسديدات وسندات القبض (له)، وجنب كل سطر الباقي بذاك الوكت */
+function ledgerRows(cid){const R=[];const ids=new Set();
+ S.sales.filter(s=>s.customerId===cid).forEach(s=>{ids.add(s.id);
+  R.push({d:String(s.date||''),o:0,k:'s'+s.no,txt:s.quick?'سند دفع رقم '+s.no+(s.notes?' — '+s.notes:''):'فاتورة رقم '+s.no+' — '+(s.items||[]).map(x=>x.name+(x.qty>1?' ×'+x.qty:'')).join('، '),dr:round2(s.total),cr:0})});
+ const grp={};S.payments.filter(p=>p.customerId===cid&&ids.has(p.saleId)).forEach(p=>{
+  if(p.grp){const g=grp[p.grp]||(grp[p.grp]={d:String(p.date||''),o:1,k:'g'+p.grp,txt:'سند قبض'+(p.note?' — '+p.note:''),dr:0,cr:0});g.cr=round2(g.cr+num(p.amount));return}
+  const s=saleById(p.saleId)||{};R.push({d:String(p.date||''),o:1,k:'p'+p.id,txt:(KIND[p.kind]||'تسديد')+(s.no?' — فاتورة '+s.no:'')+(p.note?' — '+p.note:''),dr:0,cr:round2(num(p.amount))})});
+ Object.values(grp).forEach(g=>R.push(g));
+ R.sort((a,b)=>a.d.localeCompare(b.d)||a.o-b.o||a.k.localeCompare(b.k));let bal=0;R.forEach(r=>{bal=round2(bal+r.dr-r.cr);r.bal=bal});return R}
+function ledgerHtml(cid){const c=custById(cid);const R=ledgerRows(cid);const last=R.length?R[R.length-1].bal:0;
+ return `<div class="inv">${invHeader('كشف حساب بالتسلسل')}${custBlock(c)}
+ <table class="it"><thead><tr><th>#</th><th>التاريخ</th><th>البيان</th><th>عليه</th><th>له (مسدد)</th><th>الباقي</th></tr></thead><tbody>${R.length?R.map((r,k)=>`<tr><td>${k+1}</td><td>${fmtDT(r.d)}</td><td style="text-align:right">${esc(r.txt)}</td><td>${r.dr?fm(r.dr):''}</td><td>${r.cr?fm(r.cr):''}</td><td><b>${fm(r.bal)}</b></td></tr>`).join(''):'<tr><td colspan="6">لا توجد حركات</td></tr>'}</tbody></table>
+ <div class="invsum"><div class="tt"><span>الباقي الكلي</span><b>${money(last)}</b></div></div>
+ <div class="invfoot">${esc(SET.tFooter)}</div></div>`}
+function ledgerText(cid){const c=custById(cid)||{};const R=ledgerRows(cid);let t=`📒 كشف حساب — ${SET.shop}\nالزبون: ${c.name||''}\n`;
+ R.forEach(r=>{t+=`\n${dOf(r.d)} — ${r.txt}\n${r.dr?'عليه: '+money(r.dr):'مسدد: '+money(r.cr)} ← الباقي: ${money(r.bal)}`});
+ return t+`\n\nالباقي الكلي: ${money(R.length?R[R.length-1].bal:0)}\n${SET.shop} ${SET.phone||''}`}
+function ledgerModal(cid){const c=custById(cid);if(!c)return;
+ openModal('📒 كشف حساب بالتسلسل — '+esc(c.name),`<div class="invwrap">${ledgerHtml(cid)}</div><div class="mfoot">${c.phone?`<button class="b wa" onclick="openWA(custById('${cid}').phone,ledgerText('${cid}'))">📤 إرسال واتساب</button>`:''}<button class="b blue" onclick="printHtml(ledgerHtml('${cid}'))">🖨️ طباعة</button><button class="b" onclick="closeModal()">إغلاق</button></div>`)}
+/* ================== التسديد الموحد وسند الدفع ================== */
+/* التسديد الموحد: مبلغ واحد يتوزع على أقساط الزبون من الأقدم استحقاقاً، ويطلع وصل قبض واحد */
+function custOpen(cid){return S.sales.filter(s=>s.customerId===cid).map(s=>({s,i:saleInfo(s)})).filter(o=>o.i.remain>0).sort((a,b)=>String(a.s.date).localeCompare(String(b.s.date))||(a.s.no-b.s.no))}
+function custPayModal(cid){const c=custById(cid);if(!c)return;const open=custOpen(cid);if(!open.length)return toast('هذا الزبون ما عليه دين ✅');const ci=custInfo(c);
+ const def=ci.lateAmt>0?ci.lateAmt:(ci.next?ci.next.x.rem:ci.remain);
+ openModal('💵 تسديد موحد — '+esc(c.name),`<div class="infobox">الزبون: <b>${esc(c.name)}</b> ${c.phone?'— <span dir="ltr">'+esc(c.phone)+'</span>':''}<br>
+ الفواتير غير المسددة: <b>${open.length}</b> (${open.map(o=>o.s.no).join('، ')})<br>
+ المجموع الكلي: <b>${money(ci.total)}</b> — الواصل: <b style="color:var(--green)">${money(ci.paid)}</b> — الباقي الكلي: <b style="color:var(--red)">${money(ci.remain)}</b>
+ ${ci.lateAmt>0?`<br>المتأخر: <b style="color:var(--red)">${money(ci.lateAmt)}</b>`:''}</div>
+ <label>المبلغ المستلم<input id="upAmt" type="number" step="any" min="0" class="bigin" value="${def}"></label>
+ <div class="row" style="margin:8px 0">${ci.lateAmt>0?`<button class="b sm" onclick="$('#upAmt').value='${ci.lateAmt}'">كل المتأخر (${fm(ci.lateAmt)})</button>`:''}<button class="b sm" onclick="$('#upAmt').value='${ci.remain}'">كامل الباقي (${fm(ci.remain)})</button></div>
+ <div class="grid g2"><label>تاريخ ووقت التسديد<input id="upDate" type="datetime-local" value="${localInput()}"></label><label>ملاحظة (اختياري)<input id="upNote"></label></div>
+ <p class="muted small" style="margin:4px 0 12px">المبلغ ينزل من الباقي الكلي، ويتوزع تلقائياً على الأقساط الأقدم استحقاقاً أولاً (المتأخر قبل غيره)، ويطلع وصل قبض واحد.</p>
+ <button class="b green big" style="width:100%" onclick="custPaySave('${cid}')">✅ تأكيد استلام المبلغ</button>`)}
+async function custPaySave(cid){const c=custById(cid);if(!c)return;const open=custOpen(cid);let a=round2(num($('#upAmt').value));
+ if(!(a>0))return toast('أدخل مبلغاً صحيحاً','err');
+ const rem=round2(open.reduce((x,o)=>x+o.i.remain,0));if(rem<=0)return toast('هذا الزبون ما عليه دين ✅');
+ if(a>rem+0.001){if(!confirm('المبلغ أكبر من الباقي الكلي ('+fm(rem)+'). سيتم تسجيل الباقي فقط. متابعة؟'))return;a=rem}
+ const grp=uid(),date=isoFromInput($('#upDate').value),note=$('#upNote').value.trim(),now=new Date().toISOString(),prev=round2(custInfo(c).remain);let left=a;
+ /* التوزيع: الأقساط الأقدم استحقاقاً أولاً (المتأخر قبل غيره)، وبعدها أي باقي بدون جدول من الفاتورة الأقدم */
+ const cap=new Map(open.map(o=>[o.s.id,o.i.remain])),plan=new Map(),rows=[];
+ open.forEach(o=>(o.i.sc||[]).forEach(x=>{if(x.rem>0)rows.push({sid:o.s.id,due:String(x.due||''),rem:x.rem})}));
+ rows.sort((x,y)=>x.due.localeCompare(y.due));
+ const take=(sid,max)=>{const c=cap.get(sid)||0,part=round2(Math.min(left,max,c));if(part<=0)return;plan.set(sid,round2((plan.get(sid)||0)+part));cap.set(sid,round2(c-part));left=round2(left-part)};
+ for(const r of rows){if(left<=0.0001)break;take(r.sid,r.rem)}
+ for(const o of open){if(left<=0.0001)break;take(o.s.id,Infinity)}
+ for(const o of open){const part=plan.get(o.s.id);if(!(part>0))continue;
+  await save('payments',{id:uid(),saleId:o.s.id,customerId:cid,amount:part,kind:o.s.type==='cash'?'cash':'inst',date,note,grp,prev,createdAt:now})}
+ closeModal();render();toast('تم تسجيل المبلغ ✅');grpReceiptModal(grp)}
+function grpPays(grp){return S.payments.filter(p=>p.grp===grp).sort((a,b)=>((saleById(a.saleId)||{}).no||0)-((saleById(b.saleId)||{}).no||0))}
+function grpBal(ps){const p0=ps[0];const c=custById(p0.customerId)||{};const paid=round2(sum(ps,'amount'));let prev=num(p0.prev);
+ if(!(prev>0)){const ci=c.id?custInfo(c):{remain:0};prev=round2(ci.remain+paid)}return {c,paid,prev,after:Math.max(0,round2(prev-paid))}}
+function grpReceiptHtml(grp){const ps=grpPays(grp);if(!ps.length)return '';const p0=ps[0];const B=grpBal(ps);
+ return `<div class="inv"><div class="invh"><div><h2>${esc(SET.shop)}</h2><div>${esc(SET.address)}</div><div dir="ltr">${esc(SET.phone)}</div></div><div class="invno"><b>سند قبض</b><div>${fmtDTfull(p0.date)}</div></div></div>
+ <div class="invsum" style="width:100%"><div><span>اسم الزبون</span><b>${esc(B.c.name||'')}</b></div>
+ <div><span>المبلغ السابق</span><span>${money(B.prev)}</span></div>
+ <div class="tt"><span>المبلغ المسدد</span><b>${money(B.paid)}</b></div>
+ <div class="tt"><span>المبلغ الباقي</span><b>${money(B.after)}</b></div>
+ <div><span>التاريخ</span><span>${fmtDTfull(p0.date)}</span></div>${p0.note?`<div><span>ملاحظة</span><span>${esc(p0.note)}</span></div>`:''}</div>
+ <div class="sign"><div>توقيع المستلم</div><div>توقيع الزبون</div></div><div class="invfoot">${esc(SET.tFooter)}</div></div>`}
+function grpReceiptText(grp){const ps=grpPays(grp);if(!ps.length)return '';const p0=ps[0];const B=grpBal(ps);
+ return `سند قبض — ${SET.shop}\nاسم الزبون: ${B.c.name||''}\nالمبلغ السابق: ${money(B.prev)}\nالمبلغ المسدد: ${money(B.paid)}\nالمبلغ الباقي: ${money(B.after)}\nالتاريخ: ${fmtDT(p0.date)}`+(p0.note?`\nملاحظة: ${p0.note}`:'')+`\nشكراً لكم — ${SET.shop} ${SET.phone||''}`}
+function grpReceiptModal(grp){const ps=grpPays(grp);if(!ps.length)return;const c=custById(ps[0].customerId)||{};
+ openModal('🧾 سند قبض',`<div class="invwrap">${grpReceiptHtml(grp)}</div><div class="mfoot">${c.phone?`<button class="b wa" onclick="openWA(custById('${c.id}').phone,grpReceiptText('${grp}'))">📤 إرسال الوصل واتساب</button>`:''}<button class="b blue" onclick="printHtml(grpReceiptHtml('${grp}'))">🖨️ طباعة الوصل</button><button class="b" onclick="closeModal()">إغلاق</button></div>`)}
+/* زر "وصل" بسجل التسديدات: الدفعة الموحدة تفتح وصلها الواحد */
+receiptModal=(f=>function(pid){const p=S.payments.find(x=>x.id===pid);if(p&&p.grp&&grpPays(p.grp).length)return grpReceiptModal(p.grp);return f(pid)})(receiptModal);
+/* حذف دفعة موحدة: يُحذف الوصل كاملاً حتى لا يبقى نصفه */
+delPayment=(f=>async function(pid){const p=S.payments.find(x=>x.id===pid);if(!p||!p.grp)return f(pid);const ps=grpPays(p.grp);if(ps.length<2)return f(pid);
+ if(!confirm('هذه الدفعة جزء من وصل قبض موحد بمبلغ '+fm(sum(ps,'amount'))+' موزّع على '+ps.length+' فواتير.\nسيتم حذف الوصل كاملاً ويرجع المبلغ إلى الباقي. متابعة؟'))return;
+ for(const x of ps)await removeItem('payments',x.id);toast('تم حذف الوصل');render()})(delPayment);
+
+/* سند الدفع: مبلغ سريع ينضاف على دين الزبون بدون فاتورة بضاعة */
+const qdOpts=q=>custOptions(q).replace('<option value="">— زبون نقدي (بدون اسم) —</option>','<option value="">— اختر الزبون —</option>');
+function quickDebtModal(cid){const c=cid?custById(cid):null;
+ openModal('➕ سند دفع',`${c?`<div class="infobox">الزبون: <b>${esc(c.name)}</b></div><input type="hidden" id="qdCust" value="${c.id}">`:`<div class="lbl">الزبون *<div class="row"><input id="qdQ" placeholder="🔍 بحث بالاسم أو الهاتف" style="max-width:220px" oninput="qdFilter()"><select id="qdCust">${qdOpts()}</select></div></div>`}
+ <label style="margin-top:10px">المبلغ *<input id="qdAmt" type="number" step="any" min="0" class="bigin"></label>
+ <label style="margin-top:10px">ملاحظة / تفاصيل المبلغ<textarea id="qdNote" rows="3" placeholder="مثال: صيانة، إكسسوار، شحن رصيد..."></textarea></label>
+ <div class="grid g2" style="margin-top:10px"><label>تاريخ ووقت السند<input id="qdDate" type="datetime-local" value="${localInput()}"></label><label>موعد السداد (اختياري)<input id="qdDue" type="date"></label></div>
+ <label>الكلفة عليك (اختياري — حتى يطلع الربح صحيح بالتقارير)<input id="qdCost" type="number" step="any" min="0" value="0"></label>
+ <p class="muted small" style="margin:6px 0 12px">المبلغ ينضاف على دين الزبون وينجمع ويه المجموع الكلي، ويتسدد بزر "تسديد موحد".</p>
+ <button class="b green big" style="width:100%" onclick="quickDebtSave()">💾 حفظ السند</button>`);setTimeout(()=>{const e=$(c?'#qdAmt':'#qdQ');if(e)e.focus()},50)}
+function qdFilter(){const q=$('#qdQ').value.trim();const sel=$('#qdCust');sel.innerHTML=qdOpts(q);if(q&&sel.options[1])sel.value=sel.options[1].value}
+async function quickDebtSave(){const cid=$('#qdCust').value;const c=custById(cid);if(!c)return toast('اختر الزبون','err');
+ const amount=round2(num($('#qdAmt').value));if(!(amount>0))return toast('اكتب المبلغ','err');
+ const note=$('#qdNote').value.trim(),date=isoFromInput($('#qdDate').value),due=$('#qdDue').value,cost=Math.max(0,round2(num($('#qdCost').value)));
+ if(cost>amount&&!confirm('الكلفة أكبر من المبلغ. متابعة؟'))return;
+ META.counter++;await dbPut('meta',{id:'counter',n:META.counter});syMark('meta/counter');
+ const sale={id:uid(),no:META.counter,customerId:cid,type:'defer',quick:true,items:[{pid:'',name:'سند دفع'+(note?' — '+note:''),serial:'',qty:1,cost,price:amount}],
+  sub:amount,disc:0,total:amount,cost,down:0,freq:'',schedule:due?[{n:1,due,amount}]:[],deliveryDate:'',delivered:true,deliveredAt:date,notes:note,date,createdAt:new Date().toISOString()};
+ await save('sales',sale);closeModal();render();toast('تم حفظ سند الدفع رقم '+sale.no+' ✅');qdReceiptModal(sale.id)}
+function qdReceiptHtml(sid){const s=saleById(sid);if(!s)return '';const c=custById(s.customerId)||{};const ci=c.id?custInfo(c):{total:0,paid:0,remain:0};const d=s.schedule&&s.schedule[0];
+ return `<div class="inv"><div class="invh"><div><h2>${esc(SET.shop)}</h2><div>${esc(SET.address)}</div><div dir="ltr">${esc(SET.phone)}</div></div><div class="invno"><b>سند دفع</b><div>رقم: <b>${s.no}</b></div><div>${fmtDTfull(s.date)}</div></div></div>
+ <div class="invsum" style="width:100%"><div><span>على حساب السيد/ة</span><b>${esc(c.name||'')}</b></div><div class="tt"><span>مبلغاً وقدره</span><b>${money(s.total)}</b></div>${s.notes?`<div><span>التفاصيل</span><span>${esc(s.notes)}</span></div>`:''}${d?`<div><span>موعد السداد</span><span>${d.due} (${dayName(d.due)})</span></div>`:''}
+ <div><span>المجموع الكلي على الزبون</span><span>${money(ci.total)}</span></div><div><span>الواصل الكلي</span><span>${money(ci.paid)}</span></div><div class="tt"><span>الباقي الكلي</span><b>${money(ci.remain)}</b></div></div>
+ <div class="sign"><div>توقيع البائع</div><div>توقيع الزبون</div></div><div class="invfoot">${esc(SET.tFooter)}</div></div>`}
+function qdReceiptText(sid){const s=saleById(sid);if(!s)return '';const c=custById(s.customerId)||{};const ci=c.id?custInfo(c):{total:0,paid:0,remain:0};
+ return `السلام عليكم ${c.name||''}\nتم تسجيل سند دفع رقم ${s.no} على حسابكم بتاريخ ${fmtDT(s.date)}\nالمبلغ: ${money(s.total)}`+(s.notes?`\nالتفاصيل: ${s.notes}`:'')+`\nالمجموع الكلي: ${money(ci.total)}\nالواصل الكلي: ${money(ci.paid)}\nالباقي الكلي: ${money(ci.remain)}\n${SET.shop} ${SET.phone||''}`}
+function qdReceiptModal(sid){const s=saleById(sid);if(!s)return;const c=custById(s.customerId)||{};
+ openModal('🧾 سند دفع رقم '+s.no,`<div class="invwrap">${qdReceiptHtml(sid)}</div><div class="mfoot">${c.phone?`<button class="b wa" onclick="openWA(custById('${c.id}').phone,qdReceiptText('${sid}'))">📤 إرسال السند واتساب</button>`:''}<button class="b blue" onclick="printHtml(qdReceiptHtml('${sid}'))">🖨️ طباعة السند</button><button class="b" onclick="closeModal()">إغلاق</button></div>`)}
+custPaySave=guard(custPaySave);quickDebtSave=guard(quickDebtSave);
 /* ================== تسجيل الدخول (يُفعَّل بعد ربط Firebase) ================== */
 /* ⬇️⬇️ ضع هنا كود firebaseConfig الخاص بمشروع قسطي برو ⬇️⬇️
    مثال: const FIREBASE_CONFIG={apiKey:"...",authDomain:"...",projectId:"...",storageBucket:"...",messagingSenderId:"...",appId:"..."};
